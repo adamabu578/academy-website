@@ -43,11 +43,11 @@ function AnimatedStat({ value, label, icon: Icon }: { value: string; label: stri
       >
         <Icon className="h-8 w-8 mx-auto mb-2 text-primary" />
       </motion.div>
-      <div className="text-3xl font-bold mb-1 flex items-center justify-center">
+      <div className="text-2xl md:text-3xl font-bold mb-1 flex items-center justify-center">
         {targetNumber > 0 ? <motion.span>{displayValue}</motion.span> : <span>{value}</span>}
         <span>{suffix}</span>
       </div>
-      <div className="text-sm text-muted-foreground flex items-center justify-center">
+      <div className="text-xs md:text-sm text-muted-foreground flex flex-wrap items-center justify-center text-center">
         {label.split("").map((char, index) => (
           <motion.span
             key={index}
@@ -133,9 +133,9 @@ export function Home() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-16 border-b">
+      <section className="py-12 md:py-16 border-b">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
             {stats.map((stat, index) => (
               <AnimatedStat key={index} {...stat} />
             ))}
