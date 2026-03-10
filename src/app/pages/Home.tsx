@@ -4,6 +4,64 @@ import { Card, CardContent, CardFooter, CardHeader } from "../components/ui/card
 import { Badge } from "../components/ui/badge";
 import { Star, Clock, Users, BookOpen, TrendingUp, Award, Globe } from "lucide-react";
 import { mockCourses } from "../lib/mockData";
+import { motion, useInView, useSpring, useTransform } from "motion/react";
+import { useRef, useEffect, useState } from "react";
+
+function AnimatedStat({ value, label, icon: Icon }: { value: string; label: string; icon: any }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
+
+  // Parse number and suffix
+  const match = value.match(/^(\d+)(.*)$/);
+  const targetNumber = match ? parseInt(match[1], 10) : 0;
+  const suffix = match ? match[2] : value;
+
+  const [hasStarted, setHasStarted] = useState(false);
+
+  const springValue = useSpring(0, {
+    bounce: 0,
+    duration: 2000,
+  });
+
+  const displayValue = useTransform(springValue, (current) => {
+    return Math.floor(current).toString();
+  });
+
+  useEffect(() => {
+    if (isInView && !hasStarted) {
+      setHasStarted(true);
+      springValue.set(targetNumber);
+    }
+  }, [isInView, hasStarted, springValue, targetNumber]);
+
+  return (
+    <div ref={ref} className="text-center flex flex-col items-center">
+      <motion.div
+        initial={{ scale: 0 }}
+        animate={isInView ? { scale: 1 } : { scale: 0 }}
+        transition={{ type: "spring", stiffness: 200, damping: 20, delay: 0.1 }}
+      >
+        <Icon className="h-8 w-8 mx-auto mb-2 text-primary" />
+      </motion.div>
+      <div className="text-3xl font-bold mb-1 flex items-center justify-center">
+        {targetNumber > 0 ? <motion.span>{displayValue}</motion.span> : <span>{value}</span>}
+        <span>{suffix}</span>
+      </div>
+      <div className="text-sm text-muted-foreground flex items-center justify-center">
+        {label.split("").map((char, index) => (
+          <motion.span
+            key={index}
+            initial={{ opacity: 0 }}
+            animate={isInView ? { opacity: 1 } : { opacity: 0 }}
+            transition={{ duration: 0.1, delay: 0.5 + index * 0.05 }}
+          >
+            {char === " " ? "\u00A0" : char}
+          </motion.span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function Home() {
   const navigate = useNavigate();
@@ -79,11 +137,7 @@ export function Home() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <stat.icon className="h-8 w-8 mx-auto mb-2 text-primary" />
-                <div className="text-3xl font-bold mb-1">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </div>
+              <AnimatedStat key={index} {...stat} />
             ))}
           </div>
         </div>
