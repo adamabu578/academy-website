@@ -48,16 +48,7 @@ function AnimatedStat({ value, label, icon: Icon }: { value: string; label: stri
         <span>{suffix}</span>
       </div>
       <div className="text-xs md:text-sm text-muted-foreground flex flex-wrap items-center justify-center text-center">
-        {label.split("").map((char, index) => (
-          <motion.span
-            key={index}
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ duration: 0.1, delay: 0.5 + index * 0.05 }}
-          >
-            {char === " " ? "\u00A0" : char}
-          </motion.span>
-        ))}
+        {label}
       </div>
     </div>
   );
